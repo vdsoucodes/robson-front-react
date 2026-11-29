@@ -8,28 +8,21 @@ function AuthProvider({ children }) {
   const {
     loading,
     authenticated,
-    signupData,
     loginData,
     handleLogin,
     handleLogout,
-    handleSignup,
-    handleToken,
   } = useAuth();
   return (
     /** This will send data to the components:
-     * handle methods will deal with data creation
-     * and other manipulations
+     * handle methods will deal with login and logout
      * */
     <Context.Provider
       value={{
         loading,
         authenticated,
-        signupData,
         loginData,
         handleLogin,
         handleLogout,
-        handleSignup,
-        handleToken,
       }}
     >
       {children}

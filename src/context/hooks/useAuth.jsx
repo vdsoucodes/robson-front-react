@@ -1,115 +1,116 @@
-import { useState, useEffect } from 'react';
-import api from '../../services/api';
+import { useState, useEffect, useCallback } from 'react';
+import api, { setAuthToken } from '../../services/api';
 import history from '../../history';
+
+// Reads the payload of a JWT (it is not verified here, the API does that).
+function parseToken(token) {
+  try {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => `%${`00${c.charCodeAt(0).toString(16)}`.slice(-2)}`)
+        .join(''),
+    );
+    return JSON.parse(json);
+  } catch (e) {
+    return null;
+  }
+}
+
+function readStoredToken() {
+  try {
+    return JSON.parse(localStorage.getItem('token'));
+  } catch (e) {
+    return null;
+  }
+}
+
+const isExpired = (payload) => !payload || payload.exp < Date.now() / 1000;
+
+const emptyLogin = {
+  username: '',
+  userId: '',
+  loginSuccess: true,
+  err: '',
+};
 
 export default function useAuth() {
   const [authenticated, setAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [expired, setExperied] = useState(false);
-  const [signupData, setSignupData] = useState({
-    signupSuccess: true,
-    showWelcome: false,
-    err: '',
-    userData: {
-      name: '',
-      username: '',
-    },
-  });
-  const [loginData, setLoginData] = useState({
-    username: '',
-    userId: '',
-    loginSuccess: true,
-    err: '',
-  });
+  const [loginData, setLoginData] = useState(emptyLogin);
+
+  const startSession = (token, payload) => {
+    setAuthToken(token);
+    setLoginData({
+      ...emptyLogin,
+      userId: payload.userId,
+      username: payload.username,
+    });
+    setAuthenticated(true);
+  };
+
+  const endSession = useCallback((redirectTo) => {
+    localStorage.removeItem('token');
+    setAuthToken(null);
+    setAuthenticated(false);
+    setLoginData(emptyLogin);
+    history.push(redirectTo);
+  }, []);
+
+  // Restore the session saved in the browser, if it is still valid.
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const token = readStoredToken();
     if (token) {
-      const parseUserToken = () => {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(
-          Buffer.from(base64, 'base64')
-            .toString('ascii')
-            .split('')
-            .map((c) => `%${`00${c.charCodeAt(0).toString(16)}`.slice(-2)}`)
-            .join(''),
-        );
-        // eslint-disable-next-line no-console
-        return JSON.parse(jsonPayload);
-      };
-      setAuthenticated(true);
-      const jwtPayload = parseUserToken();
-      setLoginData({ userId: jwtPayload.userId });
-      setExperied(jwtPayload.exp < Date.now() / 1000);
-      if (expired) {
-        // eslint-disable-next-line no-use-before-define
-        handleLogout();
-        history.push('/expired');
+      const payload = parseToken(token);
+      if (isExpired(payload)) {
+        endSession('/expired');
+      } else {
+        startSession(token, payload);
       }
-      api.defaults.headers.authentication = `Bearer ${JSON.parse(token)}`;
     }
     setLoading(false);
-  }, [expired]);
+  }, []);
 
-  // handle user login and logout
+  // When the API answers 401 to a logged-in user, the session has expired.
+  useEffect(() => {
+    const interceptor = api.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        const isLogin = error.config && /\/users\/login$/.test(error.config.url || '');
+        if (error.response && error.response.status === 401 && !isLogin && readStoredToken()) {
+          endSession('/expired');
+        }
+        return Promise.reject(error);
+      },
+    );
+    return () => api.interceptors.response.eject(interceptor);
+  }, [endSession]);
+
   const handleLogin = ({ username, password }) => {
     api
-      .post('/users/login', {
-        username,
-        password,
-      })
+      .post('/users/login', { username, password })
       .then(({ data: { token } }) => {
         localStorage.setItem('token', JSON.stringify(token));
-        api.defaults.headers.authentication = `Bearer ${token}`;
-        setAuthenticated(true);
-        setLoginData({ loginSuccess: true });
+        startSession(token, parseToken(token));
         history.push('/');
       })
       .catch((err) => {
-        setLoginData({ loginSuccess: false, err });
+        setLoginData({ ...emptyLogin, loginSuccess: false, err });
         setAuthenticated(false);
       });
   };
-  const handleLogout = () => {
-    setAuthenticated(false);
-    localStorage.removeItem('token');
-    api.defaults.headers.authentication = undefined;
-    history.push('/login');
-  };
 
-  // handle user registation
-  const handleSignup = ({ name, username, password }) => {
-    api
-      .post('/users/signup', {
-        name,
-        username,
-        password,
-      })
-      .then(({ data }) => {
-        setSignupData({
-          ...signupData,
-          userData: {
-            name: data.saveUser.name,
-            username: data.saveUser.username,
-          },
-          signupSuccess: true,
-          showWelcome: true,
-        });
-        history.push('/login');
-      })
-      .catch((err) => {
-        setSignupData({ showWelcome: false, err });
-      });
+  const handleLogout = (event) => {
+    if (event && event.preventDefault) event.preventDefault();
+    endSession('/login');
   };
 
   return {
     loading,
     authenticated,
-    signupData,
     loginData,
-    expired,
     handleLogin,
     handleLogout,
-    handleSignup,
   };
 }
