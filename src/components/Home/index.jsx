@@ -21,6 +21,9 @@ export default function Home() {
         <li>
           <span className="flag-red">Delete a command</span>
         </li>
+        <li>
+          <span className="flag-red">Create and delete users</span>
+        </li>
       </ul>
       <h3>
         Any question? Contact

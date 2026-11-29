@@ -45,7 +45,6 @@ export default function Header(props) {
           </div>
           <Link to="/commands">Commands</Link>
           <Link to="/users">Users</Link>
-          <Link to="/settings">Settings</Link>
           <Link to="/about">About</Link>
           {authenticated && (
             <a className="logout" href="#" onClick={handleLogout}>
