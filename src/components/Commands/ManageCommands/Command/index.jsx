@@ -1,187 +1,164 @@
-// Command: list properties of a command.
-/* eslint no-underscore-dangle: 0 */
+// Command: show, edit and delete a command.
 import React, { useContext, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import Error from '../../../Error';
-import { LayoutContext } from '../../../../context/LayoutContext';
+import Success from '../../../Success';
 import ListingMenu from '../../../ListingMenu';
-
+import { LayoutContext } from '../../../../context/LayoutContext';
+import { Context as CommandsContext } from '../../../../context/CommandsContext';
+import { COMMAND_FIELDS, toApiBody, toFormValues } from '../commandFields';
 import api from '../../../../services/api';
 
 import './Command.css';
-import Success from '../../../Success';
 
-export default function Command(props) {
-  const { match } = props;
-  const [commandId, setCommandId] = useState('');
-  const [showButtons, setShowButtons] = useState(true);
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [updateData, setUpdateData] = useState({
-    updateSuccess: undefined,
-    message: '',
-    err: '',
-  });
-  const [deleteData, setDeleteData] = useState({
-    deleteSuccess: undefined,
-    message: '',
-    link: '',
-    err: '',
-  });
-  const [enableInputs, setEnableInputs] = useState(false);
-  const [commandResult, setCommandResult] = useState({});
+export default function Command({ match }) {
+  const commandId = match.params.id;
   const { setShowRobsonStats } = useContext(LayoutContext);
+  const { refreshCommands } = useContext(CommandsContext);
+
+  const [status, setStatus] = useState('loading'); // loading | found | notFound | deleted
+  const [savedCommand, setSavedCommand] = useState({});
+  const [values, setValues] = useState(toFormValues());
+  const [enableInputs, setEnableInputs] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [feedback, setFeedback] = useState({ message: '', err: null });
 
   useEffect(() => {
     setShowRobsonStats(false);
   }, []);
+
   useEffect(() => {
-    setCommandId(match.params.id);
-    if (commandId) {
-      api
-        .get(`/commands/getcommand/${commandId}`)
-        .then(({ data }) => {
-          if (data) {
-            setCommandResult(data);
-          }
-        })
-        .catch((err) => {
-          setCommandResult({ err });
-        });
-    }
+    setStatus('loading');
+    api
+      .get(`/commands/getcommand/${commandId}`)
+      .then(({ data }) => {
+        if (data && data.command !== undefined) {
+          setSavedCommand(data);
+          setValues(toFormValues(data));
+          setStatus('found');
+        } else {
+          setStatus('notFound');
+        }
+      })
+      .catch(() => setStatus('notFound'));
   }, [commandId]);
+
   const handleInput = (event) => {
     const { value, name } = event.target;
-    setCommandResult({
-      ...commandResult,
-      [name]: value,
-    });
+    setValues({ ...values, [name]: value });
   };
+
   const handleEnable = () => {
+    if (enableInputs) setValues(toFormValues(savedCommand)); // cancel: undo changes
     setEnableInputs(!enableInputs);
     setShowConfirm(false);
   };
+
   const handleSubmit = (event) => {
     event.preventDefault();
+    const body = toApiBody(values);
     api
-      .patch(`/commands/update/${commandId}`, commandResult)
-      .then(({ data }) => {
-        setUpdateData({
-          message: 'Command updated successfully!',
-          updateSuccess: data.success,
-        });
-        setEnableInputs(!enableInputs);
+      .patch(`/commands/update/${commandId}`, body)
+      .then(() => {
+        setSavedCommand({ ...savedCommand, ...body });
+        setFeedback({ message: 'Command updated successfully!', err: null });
+        setEnableInputs(false);
+        refreshCommands();
       })
-      .catch((err) => {
-        setUpdateData({
-          updateSuccess: false,
-          err,
-        });
-      });
+      .catch((err) => setFeedback({ message: '', err }));
   };
+
   const handleDelete = () => {
     api
       .delete(`/commands/delete/${commandId}`)
-      .then(({ data }) => {
-        if (data) {
-          setDeleteData({
-            message: 'Command deleted successfully!',
-            deleteSuccess: true,
-            link: '/commands',
-          });
-          setShowButtons(false);
-        }
-      }).catch((err) => {
-        setDeleteData({
-          err,
-          deleteSuccess: false,
-        });
-      });
+      .then(() => {
+        setFeedback({ message: 'Command deleted successfully!', err: null });
+        setStatus('deleted');
+        refreshCommands();
+      })
+      .catch((err) => setFeedback({ message: '', err }));
   };
-  const handleConfirm = () => {
-    setShowConfirm(!showConfirm);
-  };
-  const { updateSuccess, err, message } = updateData;
+
+  if (status === 'loading') {
+    return (
+      <>
+        <ListingMenu />
+        <section className="command-list"><h1>Loading...</h1></section>
+      </>
+    );
+  }
+
+  if (status === 'notFound') {
+    return (
+      <>
+        <ListingMenu />
+        <section className="command-list"><h1>No command found...</h1></section>
+      </>
+    );
+  }
+
   return (
     <>
       <ListingMenu />
-      {commandResult.command !== undefined ? (
+      {status === 'found' && (
         <section className="command-list">
-          {commandResult.command && <h2>{`!${commandResult.command}`}</h2>}
-          <form
-            className="command-form"
-            id="command-form"
-            onSubmit={handleSubmit}
-          >
-            {Object.entries(commandResult).map(
-              (item, index) => item[0] !== '__v' && (
-                // Using index as key here rather than key={Math.random() * 99999}
-                // eslint-disable-next-line react/no-array-index-key
-                <label htmlFor={item[0]} key={index}>
-                  {`${item[0]}:`}
-                  <input
-                    key={item[0]}
-                    type="text"
-                    defaultValue={item[1] || ''}
-                    name={item[0]}
-                    id={item[0]}
-                    disabled={item[0] === '_id' || item[0] === 'user' || item[0] === 'createdAt' || !enableInputs}
-                    onChange={handleInput}
-                    style={{
-                      backgroundColor: `${enableInputs ? '#c4c4c4' : ''}`,
-                      color: `${enableInputs ? 'var(--black)' : ''}`,
-                    }}
-                  />
-                </label>
-              ),
-            )}
+          <h2>{`!${savedCommand.command}`}</h2>
+          <form className="command-form" id="command-form" onSubmit={handleSubmit}>
+            {COMMAND_FIELDS.map(({ name, type }) => (
+              <label htmlFor={name} key={name}>
+                {`${name}:`}
+                <input
+                  type={type}
+                  name={name}
+                  id={name}
+                  value={values[name]}
+                  required={name === 'command'}
+                  disabled={!enableInputs}
+                  onChange={handleInput}
+                  style={{
+                    backgroundColor: `${enableInputs ? '#c4c4c4' : ''}`,
+                    color: `${enableInputs ? 'var(--black)' : ''}`,
+                  }}
+                />
+              </label>
+            ))}
           </form>
-          {showButtons && (
-            <div className="controll-buttons">
-              <div className="primary-buttons">
-                <button type="button" onClick={handleEnable}>
-                  {`${enableInputs ? 'Cancel' : 'Edit'}`}
+          <div className="controll-buttons">
+            <div className="primary-buttons">
+              <button type="button" onClick={handleEnable}>
+                {enableInputs ? 'Cancel' : 'Edit'}
+              </button>
+              {enableInputs && (
+                <button form="command-form" type="submit">
+                  Save
                 </button>
-                {enableInputs && (
-                  <button form="command-form" type="submit">
-                    Save
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleConfirm}
-                  className={showConfirm ? 'confirm-cancel' : ''}
-                >
-                  {`${showConfirm ? 'Cancel' : 'Delete'}`}
-                </button>
-              </div>
-              {showConfirm
-              && (
+              )}
+              <button
+                type="button"
+                onClick={() => setShowConfirm(!showConfirm)}
+                className={showConfirm ? 'confirm-cancel' : ''}
+              >
+                {showConfirm ? 'Cancel' : 'Delete'}
+              </button>
+            </div>
+            {showConfirm && (
               <div className="confirm-delete">
-                <span>Are you?</span>
+                <span>Are you sure?</span>
                 <button type="button" className="confirm-yes" onClick={handleDelete}>Yes</button>
               </div>
-              )}
-            </div>
-
-          )}
+            )}
+          </div>
         </section>
-      )
-        : (<section className="command-list"><h1>No command found...</h1></section>)}
-      {updateSuccess !== undefined
-      && (!updateSuccess ? <Error err={err} /> : <Success msg={message} />)}
-      {deleteData.deleteSuccess !== undefined
-      && (!deleteData.deleteSuccess
-        ? <Error err={deleteData.err} />
-        : (
-          <Success
-            msg={deleteData.message}
-            link={deleteData.link}
-          />
-        )
+      )}
+      <Error err={feedback.err} />
+      {feedback.message && (
+        <Success msg={feedback.message} link={status === 'deleted' ? '/commands' : ''} />
       )}
     </>
   );
 }
 Command.propTypes = {
-  props: PropTypes.any,
-}.isRequired;
+  match: PropTypes.shape({
+    params: PropTypes.shape({ id: PropTypes.string }),
+  }).isRequired,
+};

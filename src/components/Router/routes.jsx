@@ -6,7 +6,7 @@ import PropTypes from 'prop-types';
 
 import Home from '../Home';
 import LoginForm from '../LoginForm';
-import Register from '../Register';
+import Users from '../Users';
 import NotFound from '../NotFound';
 import CommandsList from '../Commands';
 import Command from '../Commands/ManageCommands/Command';
@@ -62,13 +62,15 @@ export default function Routes() {
 
       <Switch>
         <CustomRoute component={LoginForm} exact path="/login" />
-        <CustomRoute component={Register} exact path="/register" />
+        <Redirect exact from="/register" to="/login" />
         <Route component={About} exact path="/about" />
         <CustomRoute isPrivate component={Home} exact path="/" />
         <CustomRoute isPrivate component={Command} exact path="/command/:id" />
         <CustomRoute isPrivate component={CommandsList} exact path="/commands" />
         <CustomRoute isPrivate component={ManageCommands} exact path="/commands/manage-commands" />
         <CustomRoute isPrivate component={InsertCommad} exact path="/commands/insert-command" />
+        <CustomRoute isPrivate component={Users} exact path="/users" />
+        <CustomRoute isPrivate component={Users} exact path="/commands/manage-users" />
         <Route component={Expired} exact path="/expired" />
         <Route component={NotFound} />
       </Switch>
