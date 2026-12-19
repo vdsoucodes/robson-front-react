@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import Error from '../../../Error';
 import Success from '../../../Success';
 import ListingMenu from '../../../ListingMenu';
+import AudioFile from '../AudioFile';
 import { LayoutContext } from '../../../../context/LayoutContext';
 import { Context as CommandsContext } from '../../../../context/CommandsContext';
 import { COMMAND_FIELDS, toApiBody, toFormValues } from '../commandFields';
@@ -148,6 +149,14 @@ export default function Command({ match }) {
               </div>
             )}
           </div>
+          <AudioFile
+            commandId={commandId}
+            hasAudio={Boolean(savedCommand.hasAudio)}
+            onChange={(hasAudio) => {
+              setSavedCommand({ ...savedCommand, hasAudio });
+              refreshCommands();
+            }}
+          />
         </section>
       )}
       <Error err={feedback.err} />
