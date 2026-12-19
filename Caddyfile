@@ -1,0 +1,7 @@
+# Serves the built site on port 80. Unknown paths get index.html so React Router handles them.
+:80 {
+	encode zstd gzip
+	root * /srv
+	try_files {path} /index.html
+	file_server
+}
