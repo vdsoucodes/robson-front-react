@@ -1,61 +1,95 @@
-// Header
-/* eslint-disable jsx-a11y/anchor-is-valid */
-import React, { useContext, useState } from 'react';
-import { Link } from 'react-router-dom';
-import Proptypes from 'prop-types';
-import './Header.css';
+// Header: the navigation bar on top of every page.
+import React, { useContext, useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faBars, faSignOutAlt, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { Context } from '../../context/AuthContext';
+import './Header.css';
 
-export default function Header(props) {
-  const { handleLogout, authenticated } = useContext(Context);
-  const [showMenu, setShowMenu] = useState(false);
-  const handleShowMenu = () => {
-    setShowMenu(!showMenu);
-  };
-  const { userScroll } = props;
+const ADMIN_LINKS = [
+  { to: '/', label: 'Overview', exact: true },
+  { to: '/commands', label: 'Commands', match: ['/commands', '/command/'] },
+  { to: '/users', label: 'Users', match: ['/users', '/commands/manage-users'] },
+  { to: '/about', label: 'About' },
+];
+
+export function Logo() {
   return (
-    <header
-      className="header"
-      style={{
-        background: `${userScroll ? '#e3e7f2' : 'none'}`,
-        color: '#fff',
-      }}
-    >
-      <Link className="logo" to="/">
+    <Link className="logo" to="/" aria-label="RobsonBot home">
+      <img src="/images/robson-logo.svg" alt="" width="32" height="32" />
+      <span className="mono">
         robson.bot
         <span className="blink">_</span>
-      </Link>
-      <img src="/images/rob.svg" alt="Robot" />
-      <div className="menu-button">
-        <button type="button" onClick={handleShowMenu}>
-          <img src="/images/menu.svg" alt="" />
-        </button>
-      </div>
-      <div className={`nav ${showMenu ? 'active' : ''}`}>
+      </span>
+    </Link>
+  );
+}
+
+export default function Header() {
+  const { handleLogout, authenticated } = useContext(Context);
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  // Close the mobile menu after moving to another page.
+  useEffect(() => setOpen(false), [pathname]);
+
+  const isActive = ({ to, exact, match }) => {
+    if (exact) return pathname === to;
+    return (match || [to]).some((path) => pathname.startsWith(path));
+  };
+
+  const logout = (event) => {
+    event.preventDefault();
+    handleLogout();
+  };
+
+  return (
+    <header className="navbar">
+      <div className="navbar-inner">
+        <Logo />
         <button
           type="button"
-          className="left"
-          onClick={handleShowMenu}
-          aria-label="text"
-        />
-        <div className="right">
-          <div className="top">
-            <h1 className="logo-white">robson.bot</h1>
-            <img src="images/rob-white.svg" alt="" />
+          className="btn btn-ghost menu-toggle"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <FontAwesomeIcon icon={open ? faTimes : faBars} />
+        </button>
+        <nav className={`navbar-menu ${open ? 'open' : ''}`}>
+          <div className="navbar-links">
+            {authenticated ? (
+              ADMIN_LINKS.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  isActive={() => isActive(link)}
+                  className="nav-link"
+                  activeClassName="active"
+                >
+                  {link.label}
+                </NavLink>
+              ))
+            ) : (
+              <NavLink to="/about" className="nav-link" activeClassName="active">
+                About
+              </NavLink>
+            )}
           </div>
-          <Link to="/commands">Commands</Link>
-          <Link to="/users">Users</Link>
-          <Link to="/about">About</Link>
-          {authenticated && (
-            <a className="logout" href="#" onClick={handleLogout}>
-              Logout
-            </a>
-          )}
-        </div>
+          <div className="navbar-right">
+            {authenticated ? (
+              <button type="button" className="btn btn-ghost" onClick={logout}>
+                <FontAwesomeIcon icon={faSignOutAlt} />
+                Log out
+              </button>
+            ) : (
+              pathname !== '/login' && (
+                <Link to="/login" className="btn btn-primary">Log in</Link>
+              )
+            )}
+          </div>
+        </nav>
       </div>
     </header>
   );
 }
-Header.propTypes = {
-  userScroll: Proptypes.bool,
-}.isRequired;

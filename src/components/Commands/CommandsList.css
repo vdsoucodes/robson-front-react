@@ -1,24 +1,43 @@
-.list-commands {
-  background: var(--blue);
-  padding-top: 1.7rem;
-  padding-bottom: 1.7rem;
-  border-bottom:  .2rem solid #E3E7F2;
+.commands-toolbar {
+  display: flex;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  align-items: center;
 }
-.list-commands ul {
-  font-size: 1.5rem;
-  line-height: 1.2;
-  font-weight: bold;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-  margin: 1rem 0;
+.commands-search {
+  flex: 1 1 320px;
 }
-.list-commands ul li {
-  list-style: none;
-  margin: 1.2rem auto;
+.chips {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
 }
-.list-commands ul li a {
-  color: #fff;
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.list-commands ul li a:hover {
-  border-bottom: 0.1rem solid #fff !important;
+.chip:hover {
+  color: var(--color-text);
+}
+.chip.active {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.chip-count {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.commands-empty {
+  max-width: none;
 }

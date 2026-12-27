@@ -1,34 +1,59 @@
-// Home
-import React from 'react';
-import './Home.css';
+// Home: overview for logged-in admins.
+/* eslint no-underscore-dangle: 0 */
+import React, { useContext } from 'react';
+import { Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faUsers } from '@fortawesome/free-solid-svg-icons';
+import { Context as AuthContext } from '../../context/AuthContext';
+import { Context as CommandsContext } from '../../context/CommandsContext';
+import Stats from '../Stats';
+import CommandRow from '../Commands/CommandRow';
 
 export default function Home() {
+  const { loginData } = useContext(AuthContext);
+  const { commandsList: { commands } } = useContext(CommandsContext);
+  // Mongo ids start with their creation time, so the biggest ids are the newest commands.
+  const latest = [...(commands || [])]
+    .sort((a, b) => (a._id < b._id ? 1 : -1))
+    .slice(0, 6);
+
   return (
-    <section className="home">
-      <h1>Welcome, User 🗣️</h1>
-      <p>💻️ Here you can manage some commands I have in my database! 🚀️</p>
-      Please, be careful! Things you are allowed to do:
-      <ul>
-        <li>
-          <span className="flag-blue">Search for commands</span>
-        </li>
-        <li>
-          <span className="flag-red">Insert new command</span>
-        </li>
-        <li>
-          <span className="flag-red">Update a command</span>
-        </li>
-        <li>
-          <span className="flag-red">Delete a command</span>
-        </li>
-        <li>
-          <span className="flag-red">Create and delete users</span>
-        </li>
-      </ul>
-      <h3>
-        Any question? Contact
-        <a href="mailto:vdsouza@outlook.com"> vdsou</a>
-      </h3>
-    </section>
+    <div className="page">
+      <div className="page-header">
+        <div>
+          <h1>{loginData.username ? `Hi, ${loginData.username}` : 'Overview'}</h1>
+          <p className="muted">Manage the commands Robson knows and who can change them.</p>
+        </div>
+        <div className="actions">
+          <Link to="/users" className="btn btn-secondary">
+            <FontAwesomeIcon icon={faUsers} />
+            Users
+          </Link>
+          <Link to="/commands/insert-command" className="btn btn-primary">
+            <FontAwesomeIcon icon={faPlus} />
+            New command
+          </Link>
+        </div>
+      </div>
+      <Stats />
+      <section className="card">
+        <div className="card-header">
+          <h3>Newest commands</h3>
+          <Link to="/commands" className="small">See all</Link>
+        </div>
+        {latest.length ? (
+          <ul className="command-list">
+            {latest.map((item) => <CommandRow key={item._id} command={item} />)}
+          </ul>
+        ) : (
+          <p className="muted">No commands yet.</p>
+        )}
+      </section>
+      <p className="muted small">
+        {'Careful: changes here go live in Discord right away. Questions? Ask '}
+        <a href="mailto:vdsouza@outlook.com">vdsou</a>
+        .
+      </p>
+    </div>
   );
 }

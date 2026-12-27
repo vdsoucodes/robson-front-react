@@ -1,31 +1,63 @@
-.audio-file {
-  margin-top: 2.5rem;
-  color: #e5e9ed;
-}
-.audio-file h3 {
-  font-size: 1.4rem;
-  margin-bottom: 1rem;
-}
-.audio-file p {
-  font-size: 1.1rem;
-  margin: 0.5rem 0;
-}
-.audio-file .hint {
-  font-size: 0.95rem;
-  opacity: 0.8;
-}
 .audio-file audio {
-  display: block;
-  width: 80%;
-  max-width: 30rem;
-  margin: 0.5rem 0 1rem;
+  width: 100%;
+  border-radius: var(--radius-full);
 }
-.audio-file input[type='file'] {
-  font-size: 1.1rem;
-  border: none;
-  padding-left: 0;
+.audio-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
 }
-.audio-file button:disabled {
-  opacity: 0.5;
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 24px;
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.dropzone strong {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.dropzone:hover,
+.dropzone.dragging {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.dropzone.disabled {
+  opacity: 0.6;
   cursor: not-allowed;
+}
+.dropzone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.dropzone:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.dropzone-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-primary);
+}
+.dropzone-file {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.dropzone small {
+  font-size: 12px;
 }

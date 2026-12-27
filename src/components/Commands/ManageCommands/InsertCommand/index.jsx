@@ -1,29 +1,26 @@
-// Insert a command
-import React, {
-  useContext, useEffect, useRef, useState,
-} from 'react';
-import { LayoutContext } from '../../../../context/LayoutContext';
+// New command: create a command, optionally with its audio file.
+/* eslint no-underscore-dangle: 0 */
+import React, { useContext, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { Context as CommandsContext } from '../../../../context/CommandsContext';
-import ListingMenu from '../../../ListingMenu';
 import Error from '../../../Error';
 import Success from '../../../Success';
-import { COMMAND_FIELDS, toApiBody, toFormValues } from '../commandFields';
+import CommandFields from '../CommandFields';
+import { Breadcrumb } from '../Command';
+import AudioDropzone from '../AudioFile/AudioDropzone';
+import { toApiBody, toFormValues } from '../commandFields';
 import api, { errorMessage } from '../../../../services/api';
-import { checkAudioFile, MAX_AUDIO_MB, uploadAudio } from '../AudioFile';
-import './InsertCommand.css';
+import { AUDIO_HINT, checkAudioFile, uploadAudio } from '../AudioFile';
 
-export default function InsertCommad() {
-  const { setShowRobsonStats } = useContext(LayoutContext);
+export default function InsertCommand() {
   const { refreshCommands } = useContext(CommandsContext);
   const [newCommand, setNewCommand] = useState(toFormValues());
   const [insertData, setInsertData] = useState({ message: '', err: null });
   const [audioFile, setAudioFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const fileInput = useRef(null);
-
-  useEffect(() => {
-    setShowRobsonStats(false);
-  }, []);
 
   const handleInputs = (event) => {
     const { name, value } = event.target;
@@ -36,8 +33,7 @@ export default function InsertCommad() {
     if (fileInput.current) fileInput.current.value = '';
   };
 
-  const handleFile = (event) => {
-    const file = event.target.files[0] || null;
+  const handleFile = (file) => {
     setAudioFile(file);
     setInsertData({ message: '', err: checkAudioFile(file) || null });
   };
@@ -68,7 +64,7 @@ export default function InsertCommad() {
           return;
         }
       }
-      setInsertData({ message: 'Command inserted successfully', err: null });
+      setInsertData({ message: `!${body.command} created successfully`, err: null });
       clearForm();
       refreshCommands();
     } catch (err) {
@@ -78,48 +74,48 @@ export default function InsertCommad() {
     }
   };
 
-  const handleCancel = clearForm;
-
   return (
-    <>
-      <ListingMenu />
-      <section className="insert-command">
-        <h1>Create a New Command</h1>
-        <form onSubmit={handleSubmit} className="insert-command-form">
-          {COMMAND_FIELDS.map(({
-            name, label, type, placeholder,
-          }) => (
-            <label htmlFor={name} key={name}>
-              {label}
-              <input
-                type={type}
-                name={name}
-                placeholder={placeholder}
-                id={name}
-                value={newCommand[name]}
-                required={name === 'command'}
-                onChange={handleInputs}
-              />
-            </label>
-          ))}
-          <label htmlFor="audio">
-            Audio File
-            <input
-              ref={fileInput}
-              type="file"
-              name="audio"
-              id="audio"
-              accept="audio/*,video/*,.opus,.ogg"
-              onChange={handleFile}
-            />
-            <small>{`Optional. Any audio or video file up to ${MAX_AUDIO_MB} MB; only the first 2 minutes are kept.`}</small>
-          </label>
-          <button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Insert'}</button>
-          <button type="button" onClick={handleCancel}>Cancel</button>
-        </form>
-      </section>
+    <div className="page">
+      <Breadcrumb current="New command" />
+      <div className="page-header">
+        <div className="title">
+          <h1>New command</h1>
+        </div>
+        <div className="actions">
+          <Link to="/commands" className="btn btn-ghost">Cancel</Link>
+          <button type="submit" form="insert-command-form" className="btn btn-primary" disabled={busy}>
+            <FontAwesomeIcon icon={faPlus} />
+            {busy ? 'Saving…' : 'Save command'}
+          </button>
+        </div>
+      </div>
       <Error err={insertData.err} />
-      {insertData.message && <Success msg={insertData.message} />}
-    </>
+      {insertData.message && <Success msg={insertData.message} link="/commands" />}
+      <div className="columns">
+        <form className="card" id="insert-command-form" onSubmit={handleSubmit}>
+          <h3>Details</h3>
+          <CommandFields values={newCommand} onChange={handleInputs} />
+        </form>
+        <section className="card">
+          <div className="card-header">
+            <h3>Audio file</h3>
+            <span className="muted small">Optional</span>
+          </div>
+          <AudioDropzone
+            id="audio"
+            file={audioFile}
+            onFile={handleFile}
+            disabled={busy}
+            inputRef={fileInput}
+            hint={AUDIO_HINT}
+          />
+          {audioFile && (
+            <button type="button" className="btn btn-ghost" onClick={() => handleFile(null)}>
+              Remove file
+            </button>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }
