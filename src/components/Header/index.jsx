@@ -9,7 +9,9 @@ import './Header.css';
 const ADMIN_LINKS = [
   { to: '/', label: 'Overview', exact: true },
   { to: '/commands', label: 'Commands', match: ['/commands', '/command/'] },
-  { to: '/users', label: 'Users', match: ['/users', '/commands/manage-users'] },
+  {
+    to: '/users', label: 'Users', match: ['/users', '/commands/manage-users'], adminOnly: true,
+  },
   { to: '/about', label: 'About' },
 ];
 
@@ -26,7 +28,7 @@ export function Logo() {
 }
 
 export default function Header() {
-  const { handleLogout, authenticated } = useContext(Context);
+  const { handleLogout, authenticated, isAdmin } = useContext(Context);
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
 
@@ -59,7 +61,7 @@ export default function Header() {
         <nav className={`navbar-menu ${open ? 'open' : ''}`}>
           <div className="navbar-links">
             {authenticated ? (
-              ADMIN_LINKS.map((link) => (
+              ADMIN_LINKS.filter((link) => isAdmin || !link.adminOnly).map((link) => (
                 <NavLink
                   key={link.to}
                   to={link.to}
@@ -77,6 +79,11 @@ export default function Header() {
             )}
           </div>
           <div className="navbar-right">
+            {authenticated && (
+              <span className={`badge ${isAdmin ? 'badge-audio' : ''}`} title="Your role">
+                {isAdmin ? 'Admin' : 'Guest'}
+              </span>
+            )}
             {authenticated ? (
               <button type="button" className="btn btn-ghost" onClick={logout}>
                 <FontAwesomeIcon icon={faSignOutAlt} />

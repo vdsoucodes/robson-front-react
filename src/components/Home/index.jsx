@@ -10,7 +10,7 @@ import Stats from '../Stats';
 import CommandRow from '../Commands/CommandRow';
 
 export default function Home() {
-  const { loginData } = useContext(AuthContext);
+  const { loginData, isAdmin } = useContext(AuthContext);
   const { commandsList: { commands } } = useContext(CommandsContext);
   // Mongo ids start with their creation time, so the biggest ids are the newest commands.
   const latest = [...(commands || [])]
@@ -22,13 +22,19 @@ export default function Home() {
       <div className="page-header">
         <div>
           <h1>{loginData.username ? `Hi, ${loginData.username}` : 'Overview'}</h1>
-          <p className="muted">Manage the commands Robson knows and who can change them.</p>
+          <p className="muted">
+            {isAdmin
+              ? 'Manage the commands Robson knows and who can change them.'
+              : 'Add and edit the commands Robson knows. Deleting is for admins.'}
+          </p>
         </div>
         <div className="actions">
-          <Link to="/users" className="btn btn-secondary">
-            <FontAwesomeIcon icon={faUsers} />
-            Users
-          </Link>
+          {isAdmin && (
+            <Link to="/users" className="btn btn-secondary">
+              <FontAwesomeIcon icon={faUsers} />
+              Users
+            </Link>
+          )}
           <Link to="/commands/insert-command" className="btn btn-primary">
             <FontAwesomeIcon icon={faPlus} />
             New command

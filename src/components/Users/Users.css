@@ -47,3 +47,14 @@
   flex-wrap: wrap;
   color: var(--color-danger);
 }
+
+.role-select {
+  width: auto;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+select.input {
+  cursor: pointer;
+}

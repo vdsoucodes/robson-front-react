@@ -31,6 +31,8 @@ const isExpired = (payload) => !payload || payload.exp < Date.now() / 1000;
 const emptyLogin = {
   username: '',
   userId: '',
+  name: '',
+  role: '', // admin | guest
   loginSuccess: true,
   err: '',
 };
@@ -46,8 +48,17 @@ export default function useAuth() {
       ...emptyLogin,
       userId: payload.userId,
       username: payload.username,
+      // The role in the token is only a first guess (old tokens have none); the API
+      // decides, and /users/me says what it is now.
+      role: payload.role || 'guest',
     });
     setAuthenticated(true);
+    api
+      .get('/users/me')
+      .then(({ data }) => setLoginData((current) => ({
+        ...current, name: data.name, role: data.role,
+      })))
+      .catch(() => {}); // a 401 ends the session through the interceptor below
   };
 
   const endSession = useCallback((redirectTo) => {
@@ -109,6 +120,7 @@ export default function useAuth() {
   return {
     loading,
     authenticated,
+    isAdmin: loginData.role === 'admin',
     loginData,
     handleLogin,
     handleLogout,

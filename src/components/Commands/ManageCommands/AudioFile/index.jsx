@@ -1,5 +1,5 @@
 // AudioFile: play, upload and remove the audio file of a command.
-import React, { useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrash, faVolumeUp } from '@fortawesome/free-solid-svg-icons';
@@ -7,6 +7,7 @@ import Error from '../../../Error';
 import AudioDropzone from './AudioDropzone';
 import AudioEditor from './AudioEditor';
 import api from '../../../../services/api';
+import { Context as AuthContext } from '../../../../context/AuthContext';
 import './AudioFile.css';
 
 export const MAX_AUDIO_MB = 10;
@@ -29,6 +30,7 @@ export function checkAudioFile(file) {
 export default function AudioFile({
   commandId, hasAudio, settings, onChange,
 }) {
+  const { isAdmin } = useContext(AuthContext);
   const input = useRef(null);
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -120,7 +122,7 @@ export default function AudioFile({
         <button type="button" className="btn btn-primary" onClick={handleUpload} disabled={!file || busy}>
           {uploadLabel}
         </button>
-        {hasAudio && (
+        {hasAudio && isAdmin && (
           <button type="button" className="btn btn-ghost" onClick={handleRemove} disabled={busy}>
             <FontAwesomeIcon icon={faTrash} />
             Remove
