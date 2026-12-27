@@ -195,8 +195,9 @@ export default function Command({ match }) {
         <AudioFile
           commandId={commandId}
           hasAudio={Boolean(savedCommand.hasAudio)}
-          onChange={(hasAudio) => {
-            setSavedCommand({ ...savedCommand, hasAudio });
+          settings={savedCommand.audioSettings || null}
+          onChange={(hasAudio, audioSettings) => {
+            setSavedCommand({ ...savedCommand, hasAudio, audioSettings });
             refreshCommands();
           }}
         />

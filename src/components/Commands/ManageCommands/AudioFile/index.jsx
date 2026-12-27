@@ -5,11 +5,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrash, faVolumeUp } from '@fortawesome/free-solid-svg-icons';
 import Error from '../../../Error';
 import AudioDropzone from './AudioDropzone';
+import AudioEditor from './AudioEditor';
 import api from '../../../../services/api';
 import './AudioFile.css';
 
 export const MAX_AUDIO_MB = 10;
-export const AUDIO_HINT = `Any audio or video file up to ${MAX_AUDIO_MB} MB; only the first 2 minutes are kept.`;
+export const AUDIO_HINT = `Any audio or video file up to ${MAX_AUDIO_MB} MB. Up to 10 minutes are kept; pick the part that plays (2 minutes at most) under Trim and volume.`;
 
 /** Uploads `file` as the audio of the command `commandId`. */
 export function uploadAudio(commandId, file) {
@@ -25,7 +26,9 @@ export function checkAudioFile(file) {
   return '';
 }
 
-export default function AudioFile({ commandId, hasAudio, onChange }) {
+export default function AudioFile({
+  commandId, hasAudio, settings, onChange,
+}) {
   const input = useRef(null);
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -48,10 +51,10 @@ export default function AudioFile({ commandId, hasAudio, onChange }) {
     setBusy(true);
     setErr(null);
     uploadAudio(commandId, file)
-      .then(() => {
+      .then(({ data }) => {
         reset();
         setVersion(Date.now());
-        onChange(true);
+        onChange(true, data.audioSettings || null);
       })
       .catch(setErr)
       .finally(() => setBusy(false));
@@ -62,7 +65,7 @@ export default function AudioFile({ commandId, hasAudio, onChange }) {
     setErr(null);
     api
       .delete(`/commands/${commandId}/audio`)
-      .then(() => onChange(false))
+      .then(() => onChange(false, null))
       .catch(setErr)
       .finally(() => setBusy(false));
   };
@@ -82,10 +85,27 @@ export default function AudioFile({ commandId, hasAudio, onChange }) {
         )}
       </div>
       {hasAudio ? (
-        // eslint-disable-next-line jsx-a11y/media-has-caption
-        <audio controls preload="none" src={`${api.defaults.baseURL}/commands/${commandId}/audio?v=${version}`} />
+        <div className="editor-original">
+          <span className="small muted">Plays in Discord</span>
+          {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+          <audio controls preload="none" src={`${api.defaults.baseURL}/commands/${commandId}/audio?v=${version}`} />
+        </div>
       ) : (
         <p className="muted small">No audio file yet. Upload one to play it with this command and in the soundboard.</p>
+      )}
+      {hasAudio && (
+        <details className="audio-edit">
+          <summary>Trim and volume</summary>
+          <AudioEditor
+            commandId={commandId}
+            settings={settings}
+            version={version}
+            onSaved={(newSettings) => {
+              setVersion(Date.now());
+              onChange(true, newSettings);
+            }}
+          />
+        </details>
       )}
       <AudioDropzone
         id="audio-upload"
@@ -113,9 +133,11 @@ export default function AudioFile({ commandId, hasAudio, onChange }) {
 AudioFile.propTypes = {
   commandId: PropTypes.string.isRequired,
   hasAudio: PropTypes.bool,
+  settings: AudioEditor.propTypes.settings,
   onChange: PropTypes.func,
 };
 AudioFile.defaultProps = {
   hasAudio: false,
+  settings: null,
   onChange: () => {},
 };
