@@ -2,117 +2,65 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faInstagram,
-  faLinkedin,
-  faTwitter,
-  faGithub,
+  faGithub, faInstagram, faLinkedin, faTwitter,
 } from '@fortawesome/free-brands-svg-icons';
 import './About.css';
 
+const SOCIAL = [
+  { href: 'https://github.com/vdsou', label: 'GitHub', icon: faGithub },
+  { href: 'https://www.linkedin.com/in/vdsou/', label: 'LinkedIn', icon: faLinkedin },
+  { href: 'https://www.instagram.com/vdsou/', label: 'Instagram', icon: faInstagram },
+  { href: 'https://twitter.com/vdsou01', label: 'Twitter', icon: faTwitter },
+];
+
 export default function About() {
   return (
-    <section className="about">
-      <div className="about-me">
-        <h1>About</h1>
-        <p>Developed by: Valdir Souza</p>
-        <div className="social">
-          <a
-            href="https://www.instagram.com/vdsou/"
-            target="_blank"
-            rel="noreferrer"
-            title="Instagram"
-          >
-            <FontAwesomeIcon icon={faInstagram} />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/vdsou/"
-            target="_blank"
-            rel="noreferrer"
-            title="LinkedIn"
-          >
-            <FontAwesomeIcon icon={faLinkedin} />
-          </a>
-          <a
-            href="https://twitter.com/vdsou01"
-            target="_blank"
-            rel="noreferrer"
-            title="Twitter"
-          >
-            <FontAwesomeIcon icon={faTwitter} />
-          </a>
-          <a
-            href="https://github.com/vdsou"
-            target="_blank"
-            rel="noreferrer"
-            title="Github"
-          >
-            <FontAwesomeIcon icon={faGithub} />
-          </a>
-        </div>
-        <div className="credits">
-          <h1>Credits</h1>
+    <div className="page about">
+      <h1>About</h1>
+      <div className="columns">
+        <section className="card">
+          <img src="/images/robson-logo.svg" alt="" width="56" height="56" />
+          <div>
+            <h2>
+              Robson
+              <span className="muted"> the bot</span>
+            </h2>
+            <p className="muted">
+              A Discord bot with audio commands, memes and a soundboard, plus this page to
+              manage its commands.
+            </p>
+          </div>
           <p>
-            {'Icons made by '}
-            <a
-              href="https://www.flaticon.com/br/autores/smashicons"
-              rel="noreferrer"
-              target="_blank"
-              title="Smashicons"
-            >
-              Smashicons
-            </a>
-            {' from '}
-            <a
-              href="https://www.flaticon.com/br/"
-              rel="noreferrer"
-              target="_blank"
-              title="Flaticon"
-            >
-              www.flaticon.com
-            </a>
+            {'Developed by '}
+            <strong>Valdir Souza</strong>
           </p>
-          <p>
-            {'Icons made by '}
-            <a
-              href="https://www.freepik.com"
-              rel="noreferrer"
-              target="_blank"
-              title="Freepik"
-            >
-              Freepik
-            </a>
+          <div className="social">
+            {SOCIAL.map(({ href, label, icon }) => (
+              <a key={label} href={href} target="_blank" rel="noreferrer" className="btn btn-secondary">
+                <FontAwesomeIcon icon={icon} />
+                {label}
+              </a>
+            ))}
+          </div>
+        </section>
+        <section className="card">
+          <h3>Credits</h3>
+          <p className="muted">
+            {'Robot icons made by '}
+            <a href="https://www.flaticon.com/br/autores/smashicons" target="_blank" rel="noreferrer">Smashicons</a>
+            {' and '}
+            <a href="https://www.freepik.com" target="_blank" rel="noreferrer">Freepik</a>
             {' from '}
-            <a
-              href="https://www.flaticon.com/"
-              rel="noreferrer"
-              target="_blank"
-              title="Flaticon"
-            >
-              www.flaticon.com
-            </a>
+            <a href="https://www.flaticon.com/br/" target="_blank" rel="noreferrer">flaticon.com</a>
+            .
           </p>
-          <p>
-            {'Icons made by '}
-            <a
-              href="https://fontawesome.com/"
-              rel="noreferrer"
-              target="_blank"
-              title="Font Awesome"
-            >
-              Font Awesome
-            </a>
-            {' from '}
-            <a
-              href="https://fontawesome.com/"
-              rel="noreferrer"
-              target="_blank"
-              title="Font Awesome"
-            >
-              www.fontawesome.com
-            </a>
+          <p className="muted">
+            {'Other icons by '}
+            <a href="https://fontawesome.com" target="_blank" rel="noreferrer">Font Awesome</a>
+            .
           </p>
-        </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }

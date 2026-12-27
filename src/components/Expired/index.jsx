@@ -1,24 +1,16 @@
 // Expired
-import React, { useContext, useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { LayoutContext } from '../../context/LayoutContext';
-import './Expired.css';
 
 export default function Expired() {
-  const { setShowRobsonStats } = useContext(LayoutContext);
-  useEffect(() => {
-    setShowRobsonStats(true);
-  });
   return (
-    <>
-      <section className="expired">
-        <h1>Session expired :(</h1>
-        <p>
-          please
-          {' '}
-          <Link to="/login">login again</Link>
-        </p>
-      </section>
-    </>
+    <div className="center-page">
+      <div className="card center-card">
+        <p className="big-code">:(</p>
+        <h2>Session expired</h2>
+        <p className="muted">For safety you were logged out. Log in again to keep going.</p>
+        <Link to="/login" className="btn btn-primary">Log in again</Link>
+      </div>
+    </div>
   );
 }

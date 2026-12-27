@@ -1,19 +1,16 @@
 // Not found
 import React from 'react';
 import { Link } from 'react-router-dom';
-import './NotFound.css';
 
 export default function NotFound() {
   return (
-    <section className="not-found">
-      <h1>:( 404: Page not found</h1>
-      <p>
-        Go back
-        {' '}
-        <Link to="/">
-          home!
-        </Link>
-      </p>
-    </section>
+    <div className="center-page">
+      <div className="card center-card">
+        <p className="big-code">404</p>
+        <h2>Page not found</h2>
+        <p className="muted">This page doesn&apos;t exist, or it moved.</p>
+        <Link to="/" className="btn btn-primary">Go home</Link>
+      </div>
+    </div>
   );
 }

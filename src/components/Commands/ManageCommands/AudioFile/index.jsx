@@ -1,11 +1,15 @@
 // AudioFile: play, upload and remove the audio file of a command.
 import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faTrash, faVolumeUp } from '@fortawesome/free-solid-svg-icons';
 import Error from '../../../Error';
+import AudioDropzone from './AudioDropzone';
 import api from '../../../../services/api';
 import './AudioFile.css';
 
 export const MAX_AUDIO_MB = 10;
+export const AUDIO_HINT = `Any audio or video file up to ${MAX_AUDIO_MB} MB; only the first 2 minutes are kept.`;
 
 /** Uploads `file` as the audio of the command `commandId`. */
 export function uploadAudio(commandId, file) {
@@ -29,8 +33,7 @@ export default function AudioFile({ commandId, hasAudio, onChange }) {
   // Changes after each upload, so the player loads the new file instead of a cached one.
   const [version, setVersion] = useState(Date.now());
 
-  const pickFile = (event) => {
-    const chosen = event.target.files[0] || null;
+  const pickFile = (chosen) => {
     setErr(checkAudioFile(chosen) || null);
     setFile(chosen);
   };
@@ -64,39 +67,47 @@ export default function AudioFile({ commandId, hasAudio, onChange }) {
       .finally(() => setBusy(false));
   };
 
+  let uploadLabel = hasAudio ? 'Replace audio' : 'Upload audio';
+  if (busy) uploadLabel = 'Working…';
+
   return (
-    <div className="audio-file">
-      <h3>Audio file</h3>
+    <section className="card audio-file">
+      <div className="card-header">
+        <h3>Audio file</h3>
+        {hasAudio && (
+          <span className="badge badge-audio">
+            <FontAwesomeIcon icon={faVolumeUp} />
+            Plays in Discord
+          </span>
+        )}
+      </div>
       {hasAudio ? (
         // eslint-disable-next-line jsx-a11y/media-has-caption
         <audio controls preload="none" src={`${api.defaults.baseURL}/commands/${commandId}/audio?v=${version}`} />
       ) : (
-        <p>No audio file. Upload one to play it with this command and in the soundboard.</p>
+        <p className="muted small">No audio file yet. Upload one to play it with this command and in the soundboard.</p>
       )}
-      <label htmlFor="audio-upload">
-        {hasAudio ? 'Replace with:' : 'Upload:'}
-        <input
-          ref={input}
-          type="file"
-          id="audio-upload"
-          accept="audio/*,video/*,.opus,.ogg"
-          onChange={pickFile}
-          disabled={busy}
-        />
-      </label>
-      <p className="hint">{`Any audio or video file up to ${MAX_AUDIO_MB} MB; only the first 2 minutes are kept.`}</p>
+      <AudioDropzone
+        id="audio-upload"
+        file={file}
+        onFile={pickFile}
+        disabled={busy}
+        inputRef={input}
+        hint={AUDIO_HINT}
+      />
+      <Error err={err} />
       <div className="audio-buttons">
-        <button type="button" onClick={handleUpload} disabled={!file || busy}>
-          {busy ? 'Working...' : 'Upload'}
+        <button type="button" className="btn btn-primary" onClick={handleUpload} disabled={!file || busy}>
+          {uploadLabel}
         </button>
         {hasAudio && (
-          <button type="button" onClick={handleRemove} disabled={busy}>
-            Remove audio
+          <button type="button" className="btn btn-ghost" onClick={handleRemove} disabled={busy}>
+            <FontAwesomeIcon icon={faTrash} />
+            Remove
           </button>
         )}
       </div>
-      <Error err={err} />
-    </div>
+    </section>
   );
 }
 AudioFile.propTypes = {
