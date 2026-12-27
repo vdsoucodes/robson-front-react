@@ -1,4 +1,5 @@
-// Users: list, create and delete the admins who can manage commands.
+// Users: list, create and delete the people who can manage commands, and set their role.
+// Admins only (the API refuses guests too).
 /* eslint no-underscore-dangle: 0 */
 import React, { useContext, useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -9,7 +10,13 @@ import Success from '../Success';
 import api from '../../services/api';
 import './Users.css';
 
-const emptyUser = { name: '', username: '', password: '' };
+const emptyUser = {
+  name: '', username: '', password: '', role: 'guest',
+};
+const ROLE_INFO = {
+  admin: 'Admin: everything, including users and deleting.',
+  guest: 'Guest: creates and edits commands; no deleting, no users.',
+};
 const MIN_PASSWORD_LENGTH = 8; // same rule as the API
 
 export default function Users() {
@@ -48,6 +55,16 @@ export default function Users() {
       .catch((err) => setFeedback({ message: '', err }));
   };
 
+  const handleRole = (user, role) => {
+    api
+      .patch(`/users/${user._id}/role`, { role })
+      .then(() => {
+        setFeedback({ message: `${user.username} is now ${role === 'admin' ? 'an admin' : 'a guest'}.`, err: null });
+        loadUsers();
+      })
+      .catch((err) => setFeedback({ message: '', err }));
+  };
+
   const handleDelete = (user) => {
     api
       .delete(`/users/delete/${user._id}`)
@@ -64,7 +81,7 @@ export default function Users() {
       <div className="page-header">
         <div>
           <h1>Users</h1>
-          <p className="muted">Every user can manage the bot commands and create other users.</p>
+          <p className="muted">Admins manage everything. Guests can create and edit commands, but not delete them or see this page.</p>
         </div>
       </div>
       <Error err={feedback.err} />
@@ -88,10 +105,24 @@ export default function Users() {
                   <span className="user-who">
                     <span className="user-name">
                       {user.name || user.username}
-                      {isMe && <span className="badge badge-audio">you</span>}
+                      {isMe && <span className="badge">you</span>}
                     </span>
                     <span className="mono muted small">{`@${user.username}`}</span>
                   </span>
+                  {isMe ? (
+                    <span className="badge badge-audio" title="You can't change your own role">Admin</span>
+                  ) : (
+                    <select
+                      className="input role-select"
+                      aria-label={`Role of ${user.username}`}
+                      value={user.role}
+                      onChange={(event) => handleRole(user, event.target.value)}
+                      disabled={confirming}
+                    >
+                      <option value="admin">Admin</option>
+                      <option value="guest">Guest</option>
+                    </select>
+                  )}
                   {!isMe && (confirming ? (
                     <span className="user-confirm">
                       <span className="small">Delete this user?</span>
@@ -144,6 +175,14 @@ export default function Users() {
               required
             />
             <small>{`At least ${MIN_PASSWORD_LENGTH} characters.`}</small>
+          </label>
+          <label className="field" htmlFor="new-role">
+            Role
+            <select id="new-role" className="input" name="role" value={newUser.role} onChange={handleInputs}>
+              <option value="guest">Guest</option>
+              <option value="admin">Admin</option>
+            </select>
+            <small>{ROLE_INFO[newUser.role]}</small>
           </label>
           <button type="submit" className="btn btn-primary btn-block">
             <FontAwesomeIcon icon={faPlus} />

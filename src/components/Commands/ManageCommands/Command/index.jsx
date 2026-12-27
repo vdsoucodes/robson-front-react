@@ -10,6 +10,7 @@ import AudioFile from '../AudioFile';
 import CommandBadges from '../../CommandRow/CommandBadges';
 import CommandFields from '../CommandFields';
 import { Context as CommandsContext } from '../../../../context/CommandsContext';
+import { Context as AuthContext } from '../../../../context/AuthContext';
 import { toApiBody, toFormValues } from '../commandFields';
 import api from '../../../../services/api';
 
@@ -48,6 +49,7 @@ Message.defaultProps = {
 export default function Command({ match }) {
   const commandId = match.params.id;
   const { refreshCommands } = useContext(CommandsContext);
+  const { isAdmin } = useContext(AuthContext);
 
   const [status, setStatus] = useState('loading'); // loading | found | notFound | deleted
   const [savedCommand, setSavedCommand] = useState({});
@@ -157,15 +159,17 @@ export default function Command({ match }) {
                 <FontAwesomeIcon icon={faPen} />
                 Edit
               </button>
-              <button
-                type="button"
-                className="btn btn-danger"
-                onClick={() => setShowConfirm(true)}
-                disabled={showConfirm}
-              >
-                <FontAwesomeIcon icon={faTrash} />
-                Delete
-              </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => setShowConfirm(true)}
+                  disabled={showConfirm}
+                >
+                  <FontAwesomeIcon icon={faTrash} />
+                  Delete
+                </button>
+              )}
             </>
           )}
         </div>

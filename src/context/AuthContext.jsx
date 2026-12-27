@@ -8,6 +8,7 @@ function AuthProvider({ children }) {
   const {
     loading,
     authenticated,
+    isAdmin,
     loginData,
     handleLogin,
     handleLogout,
@@ -20,6 +21,7 @@ function AuthProvider({ children }) {
       value={{
         loading,
         authenticated,
+        isAdmin,
         loginData,
         handleLogin,
         handleLogout,

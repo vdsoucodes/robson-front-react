@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import {
   Redirect, Route, Router, Switch,
 } from 'react-router';
+import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
 
 import Home from '../Home';
@@ -20,8 +21,21 @@ import history from '../../history';
 
 import { Context } from '../../context/AuthContext';
 
-const CustomRoute = ({ isPrivate, ...rest }) => {
-  const { loading, authenticated } = useContext(Context);
+function AdminsOnly() {
+  return (
+    <div className="center-page">
+      <div className="card center-card">
+        <p className="big-code">403</p>
+        <h2>Admins only</h2>
+        <p className="muted">Your account is a guest: it can create and edit commands, but not this.</p>
+        <Link to="/" className="btn btn-primary">Go to the overview</Link>
+      </div>
+    </div>
+  );
+}
+
+const CustomRoute = ({ isPrivate, adminOnly, ...rest }) => {
+  const { loading, authenticated, isAdmin } = useContext(Context);
   if (loading) {
     return (
       <div className="center-page">
@@ -38,6 +52,11 @@ const CustomRoute = ({ isPrivate, ...rest }) => {
 
   if (!isPrivate && authenticated) {
     return <Redirect to="/" />;
+  }
+
+  if (adminOnly && !isAdmin) {
+    // eslint-disable-next-line react/jsx-props-no-spreading
+    return <Route {...rest} component={AdminsOnly} />;
   }
 
   /* eslint-disable react/jsx-props-no-spreading */
@@ -57,7 +76,7 @@ export default function Routes() {
           <CustomRoute isPrivate component={CommandsList} exact path="/commands" />
           <Redirect exact from="/commands/manage-commands" to="/commands" />
           <CustomRoute isPrivate component={InsertCommand} exact path="/commands/insert-command" />
-          <CustomRoute isPrivate component={Users} exact path="/users" />
+          <CustomRoute isPrivate adminOnly component={Users} exact path="/users" />
           <Redirect exact from="/commands/manage-users" to="/users" />
           <Route component={Expired} exact path="/expired" />
           <Route component={NotFound} />
@@ -70,4 +89,5 @@ export default function Routes() {
 
 CustomRoute.propTypes = {
   isPrivate: PropTypes.any,
+  adminOnly: PropTypes.bool,
 }.isRequired;
