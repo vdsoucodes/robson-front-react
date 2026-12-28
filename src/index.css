@@ -431,3 +431,21 @@ textarea {
   display: flex;
   gap: var(--space-sm);
 }
+
+/* Input with a fixed prefix (the "!" of command names) */
+.input-prefix {
+  position: relative;
+  display: block;
+}
+.input-prefix .prefix {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-primary);
+  font-size: 15px;
+  pointer-events: none;
+}
+.input-prefix .input {
+  padding-left: 28px;
+}
