@@ -1,4 +1,4 @@
-// Login: the bot's public page, with its stats and the admin login form.
+// Login: the bot's public page, with its stats and the login form.
 import React, { useContext, useEffect, useState } from 'react';
 import { Context } from '../../context/AuthContext';
 import Error from '../Error';
@@ -39,14 +39,14 @@ export default function LoginForm() {
             the bot.
           </h1>
           <p className="muted lead">
-            A Discord bot full of audio commands, memes and a soundboard. Admins manage its
-            commands here.
+            A Discord bot full of audio commands, memes and a soundboard. Its team manages
+            the commands here.
           </p>
         </div>
         <form className="card login-card" onSubmit={handleSubmit}>
           <div>
             <h2>Log in</h2>
-            <p className="muted small">Only admins can manage the bot.</p>
+            <p className="muted small">For admins and guests with an account.</p>
           </div>
           <label className="field" htmlFor="login-username">
             Username
