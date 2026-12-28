@@ -1,7 +1,7 @@
 // Fields of a command that can be created and edited through the web page.
 export const COMMAND_FIELDS = [
   {
-    name: 'command', label: 'Command', type: 'text', placeholder: 'command name',
+    name: 'command', label: 'Command', type: 'text', placeholder: 'name, without the !',
   },
   {
     name: 'cmdReturn', label: 'Command Return', type: 'text', placeholder: 'message to return in Discord',
@@ -29,7 +29,8 @@ export function toFormValues(command = {}) {
 export function toApiBody(values) {
   const body = {};
   COMMAND_FIELDS.forEach(({ name }) => {
-    const value = (values[name] || '').trim();
+    let value = (values[name] || '').trim();
+    if (name === 'command') value = value.replace(/^!+/, ''); // the bot adds the "!"
     if (name === 'count') {
       body.count = value === '' ? null : Number(value);
     } else {
