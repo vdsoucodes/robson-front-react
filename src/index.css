@@ -449,3 +449,12 @@ textarea {
 .input-prefix .input {
   padding-left: 28px;
 }
+
+.command-meta {
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+.command-meta strong {
+  color: var(--color-text);
+  font-weight: 500;
+}

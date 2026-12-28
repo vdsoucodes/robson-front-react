@@ -46,6 +46,14 @@ Message.defaultProps = {
   children: null,
 };
 
+// 2022-03-12T... -> "12 Mar 2022"
+const formatDate = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
 export default function Command({ match }) {
   const commandId = match.params.id;
   const { refreshCommands } = useContext(CommandsContext);
@@ -195,6 +203,11 @@ export default function Command({ match }) {
         <form className="card" id="command-form" onSubmit={handleSubmit}>
           <h3>Details</h3>
           <CommandFields values={values} onChange={handleInput} disabled={!editing} />
+          <p className="command-meta small muted">
+            {'Created by '}
+            <strong className="mono">{savedCommand.createdBy || 'unknown'}</strong>
+            {savedCommand.createdAt && ` · ${formatDate(savedCommand.createdAt)}`}
+          </p>
         </form>
         <AudioFile
           commandId={commandId}
